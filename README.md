@@ -2,7 +2,7 @@
 
 Materi belajar dan demo **HCI (Hyper-Converged Infrastructure)** berbahasa Indonesia, ditulis dari sudut pandang engineer yang menjelaskan produk ke user.
 
-Halaman: `index.html` (materi dan video) dan `dashboard.html` (simulasi pengisian wizard per vendor dan topik).
+Halaman: `index.html` (materi dan video), `sim.html` (simulator konsol interaktif: tiruan sederhana dari layar di video, bukan konsol asli) dan `dashboard.html` (lembar isian wizard per vendor dan topik).
 
 Topik: instalasi cluster, membuat VM, network VM, storage VM, DRS / ADS dan HA, serta migrasi virtualisasi. Setiap topik punya video YouTube, langkah hands-on (checklist), dan cara menjelaskannya.
 
