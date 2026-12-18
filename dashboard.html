@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Dashboard Lab HCI: simulasi pengisian wizard</title>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--text:#1b2733;--muted:#5b6b7b;--line:#dde4ec;--accent:#0b6fb8;--soft:#eaf4fb;--ok:#2e7d32;--bad:#c62828;--warn:#8a5a00;--warnbg:#fff6e0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1720;--card:#17222e;--text:#e6edf4;--muted:#9fb0c0;--line:#2a3947;--accent:#4db5f0;--soft:#1b2d3f;--ok:#81c784;--bad:#ef9a9a;--warn:#ffd27a;--warnbg:#332a14}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:23px;margin:0}
+h2{font-size:19px;margin:0 0 4px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 14px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpis b{display:block;font-size:24px}
+.table{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:var(--soft)}
+.matrix td button{width:100%;text-align:left;border:0;background:transparent;padding:2px}
+.matrix td.on{outline:2px solid var(--accent);outline-offset:-2px}
+.done{color:var(--ok);font-weight:600}
+#wizard{margin-top:14px}
+.pages{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pages span{border:1px solid var(--line);border-radius:20px;padding:2px 11px;font-size:13px;color:var(--muted)}
+.pages span.on{background:var(--soft);color:var(--accent);border-color:var(--accent);font-weight:600}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:12px 0}
+.field label{display:block;font-weight:600;margin-bottom:2px}
+.field input:not([type=checkbox]),.field select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.field small{display:block;color:var(--muted)}
+.field.bad input,.field.bad select{border-color:var(--bad)}
+.field.bad small{color:var(--bad)}
+.note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:9px 14px;margin:10px 0}
+@media print{.bar,.kpis,.matrix,.pages,button{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="bar"><h1>Dashboard Lab HCI</h1><div><a href="index.html">Materi dan video</a> &nbsp; <button id="reset">Kosongkan semua isian</button></div></div>
+<p>Pilih vendor dan topik, isi kolom seperti di wizard aslinya, lalu klik <strong>Next</strong>. Di akhir tiap modul ada lembar isian yang bisa disalin sebagai bahan lab.</p>
+<div class="note">Daftar kolom disusun dari wizard produk secara umum, <strong>bukan hasil ekstraksi dari video</strong>. Nama dan urutan kolom berbeda antar versi (terutama Sangfor), jadi cocokkan dengan konsol Anda. Dashboard ini hanya simulasi: tidak tersambung ke server mana pun, isian tersimpan di browser Anda. Jangan masukkan password atau data customer.</div>
+<div class="kpis" id="kpis"></div>
+<div class="card table"><table class="matrix" id="matrix"></table></div>
+<div class="card" id="wizard"></div>
+</div>
+
+<script>
+const V={vmware:"VMware",nutanix:"Nutanix",sangfor:"Sangfor"};
+const T=[["install","1. Instalasi"],["vm","2. Setting VM"],["network","3. Network VM"],["storage","4. Storage VM"],["drs","5. DRS / HA"],["migrate","6. Migrasi"]];
+/* field: [label, jenis, contoh, keterangan]. jenis: text|ip|num|chk|pilihan dipisah "/" diawali "=" ; akhiran "?" = boleh kosong */
+const ip=(l,e,h)=>[l,"ip",e,h], tx=(l,e,h)=>[l,"text",e,h], nm=(l,e,h)=>[l,"num",e,h], se=(l,o,h)=>[l,"="+o,o.split("|")[0],h], ck=(l,h)=>[l,"chk","ya",h];
+const M={
+vmware:{
+install:{video:"tCeyvwRNLcI",pages:[
+["Host ESXi",[tx("Disk tujuan instalasi","M.2 / BOSS","Jangan pakai disk untuk vSAN"),tx("Hostname (FQDN)","esx01.lab.local","Harus ada record DNS"),ip("IP management","10.10.10.11"),ip("Subnet mask","255.255.255.0"),ip("Gateway","10.10.10.1"),ip("DNS server","10.10.10.5"),nm("VLAN ID management","10"),tx("NTP server","10.10.10.5")]],
+["vCenter Stage 1 (deploy)",[tx("Target ESXi host","esx01.lab.local","Host tempat VCSA ditaruh"),tx("Nama VM vCenter","vcsa01"),se("Deployment size","Tiny|Small|Medium|Large","Tiny cukup untuk lab"),tx("Datastore","datastore-lokal"),tx("FQDN vCenter","vcsa01.lab.local"),ip("IP vCenter","10.10.10.20"),ip("Gateway","10.10.10.1"),ip("DNS","10.10.10.5")]],
+["vCenter Stage 2 (SSO)",[tx("SSO domain","vsphere.local"),tx("SSO username","administrator"),se("Sinkron waktu","NTP server|ESXi host"),ck("Aktifkan SSH","Opsional")]],
+["Cluster",[tx("Nama Datacenter","DC-Lab"),tx("Nama Cluster","CL-HCI"),nm("Jumlah host","3"),ck("Aktifkan vSAN"),se("Arsitektur vSAN","ESA|OSA","ESA butuh hardware yang sesuai"),ip("IP VMkernel vMotion host 1","10.10.20.11"),ip("IP VMkernel vSAN host 1","10.10.30.11")]]]},
+vm:{video:"P0QeE0u_2YQ",pages:[
+["Nama dan lokasi",[tx("Nama VM","app-demo-01"),tx("Folder / Datacenter","DC-Lab"),tx("Compute resource","CL-HCI"),tx("Datastore","vsanDatastore"),se("Compatibility","ESXi 8.0 and later|ESXi 7.0 and later")]],
+["Guest OS",[se("Guest OS family","Windows|Linux|Other"),tx("Guest OS version","Windows Server 2022")]],
+["Hardware",[nm("vCPU","2"),nm("Memory (GB)","4"),nm("Hard disk (GB)","60"),tx("Network (port group)","PG-VLAN100"),tx("CD/DVD: file ISO","ISO/winserver2022.iso"),ck("Pasang VMware Tools setelah OS")]]]},
+network:{video:"Y22AXPWq8qg",pages:[
+["Distributed Switch",[tx("Nama vDS","DSwitch-Lab"),se("Versi vDS","8.0.0|7.0.0"),nm("Jumlah uplink","2"),ck("Buat default port group")]],
+["Port group",[tx("Nama port group","PG-VLAN100"),se("VLAN type","VLAN|None|VLAN trunking"),nm("VLAN ID","100","Switch fisik harus trunk"),se("Port binding","Static|Ephemeral")]],
+["Tambah host",[tx("Host yang ditambahkan","esx01, esx02, esx03"),tx("Physical NIC ke uplink","vmnic2, vmnic3"),ck("Migrasikan VMkernel","Lakukan bertahap")]]]},
+storage:{video:"XTxVhLOQmjI",pages:[
+["Storage policy",[tx("Nama policy","Gold-FTT1"),se("Failures to tolerate","1 failure - RAID-1|1 failure - RAID-5|2 failures - RAID-6","RAID-5/6 punya syarat jumlah host"),nm("Disk stripes per object","1"),nm("Object space reservation (%)","0","0 = thin")]],
+["Terapkan",[tx("VM yang dikenai","app-demo-01"),tx("Datastore","vsanDatastore"),ck("Cek compliance")]]]},
+drs:{video:"beL53PTu9v4",pages:[
+["vSphere DRS",[ck("Turn on vSphere DRS"),se("Automation level","Fully Automated|Partially Automated|Manual"),nm("Migration threshold (1-5)","3"),ck("Predictive DRS","Opsional")]],
+["vSphere HA",[ck("Turn on vSphere HA"),ck("Host Monitoring"),nm("Host failures to tolerate","1")]],
+["Affinity rule",[tx("Nama rule","pisah-dc"),se("Tipe","Separate Virtual Machines|Keep Virtual Machines Together"),tx("Anggota VM","dc01, dc02")]]]},
+migrate:{video:"vvyybTY0pWg",pages:[
+["Jenis migrasi",[tx("VM","app-demo-01"),se("Tipe","Change compute resource only|Change storage only|Change both")]],
+["Tujuan",[tx("Host tujuan","esx02.lab.local"),tx("Datastore tujuan","vsanDatastore"),tx("Network tujuan","PG-VLAN100"),se("vMotion priority","High priority|Normal priority"),ck("Ping ke VM sedang berjalan")]]]}
+},
+nutanix:{
+install:{video:"dEgT0pM6-CA",pages:[
+["Versi",[tx("Image AOS","versi AOS sesuai support matrix"),se("Hypervisor","AHV|ESXi"),se("Metode","Foundation|Community Edition installer")]],
+["Node",[nm("Jumlah node","3"),ip("IP AHV node 1","10.10.10.31"),ip("IP CVM node 1","10.10.10.41"),ip("IP IPMI node 1","10.10.10.51"),ip("Subnet mask","255.255.255.0"),ip("Gateway","10.10.10.1"),nm("VLAN CVM/AHV","10")]],
+["Cluster",[tx("Nama cluster","NTNX-LAB"),se("Redundancy factor","2|3","RF3 butuh minimal 5 node"),ip("Cluster virtual IP","10.10.10.40"),ip("Data services IP","10.10.10.39"),ip("DNS","10.10.10.5"),tx("NTP","10.10.10.5"),tx("Timezone","Asia/Jakarta")]]]},
+vm:{video:"TQvJxB4udqw",pages:[
+["Konfigurasi",[tx("Nama VM","app-demo-01"),nm("vCPU","2"),nm("Core per vCPU","1"),nm("Memory (GiB)","4"),se("Boot","UEFI|Legacy BIOS")]],
+["Disk",[tx("Image ISO (CD-ROM)","winserver2022.iso"),nm("Ukuran disk (GiB)","60"),tx("Storage container","ctr-prod"),tx("ISO driver VirtIO","virtio.iso","Perlu untuk Windows")]],
+["NIC",[tx("Subnet","vlan100"),ck("Pasang Nutanix Guest Tools")]]]},
+network:{video:"z3frJMe4nqQ",pages:[
+["Subnet",[tx("Nama subnet","vlan100"),tx("Virtual switch","vs0"),nm("VLAN ID","100"),ck("IP Address Management (managed)","Jangan bila sudah ada DHCP")]],
+["IPAM",[tx("Network / prefix","10.10.100.0/24"),ip("Gateway","10.10.100.1"),ip("DNS","10.10.10.5"),ip("Awal pool","10.10.100.50"),ip("Akhir pool","10.10.100.150")]]]},
+storage:{video:"g5pDM87zPU0",pages:[
+["Storage container",[tx("Nama container","ctr-prod"),se("Replication factor","2|3"),nm("Reserved capacity (GiB)","0"),nm("Advertised capacity (GiB)","1000")]],
+["Efisiensi",[ck("Compression"),nm("Compression delay (menit)","0","0 = inline"),se("Deduplication","Off|Cache|Cache + Capacity"),se("Erasure coding","Off|On","Butuh minimal 4 node")]]]},
+drs:{video:"OAW2Rp-qQco",pages:[
+["ADS",[ck("Acropolis Dynamic Scheduling aktif","Aktif secara default"),tx("Cluster","NTNX-LAB")]],
+["HA dan affinity",[ck("Enable HA reservation"),tx("Nama policy anti-affinity","pisah-dc"),tx("Anggota VM","dc01, dc02")]]]},
+migrate:{video:"bTck44pqyIo",pages:[
+["Source environment",[se("Tipe sumber","VMware ESXi|Hyper-V|AWS"),tx("Nama sumber","vcenter-lama"),ip("IP vCenter sumber","10.10.10.20"),tx("Username","svc-move@vsphere.local","Password diisi langsung di Move")]],
+["Target",[tx("Nama target","ntnx-lab"),ip("IP Prism","10.10.10.40"),tx("Container tujuan","ctr-prod")]],
+["Migration plan",[tx("Nama plan","gelombang-1"),tx("VM yang dipindah","app-demo-01"),tx("Network map","PG-VLAN100 -> vlan100"),se("Cutover","Manual|Terjadwal"),ck("Uji VM di network terisolasi dulu")]]]}
+},
+sangfor:{
+install:{video:"YerMxIUVGUg",pages:[
+["Node",[tx("Versi firmware HCI","6.x sesuai lisensi"),nm("Jumlah node","3"),ip("IP management node 1","10.10.10.61"),ip("Subnet mask","255.255.255.0"),ip("Gateway","10.10.10.1"),tx("NIC management","eth0")]],
+["Cluster",[tx("Nama cluster","SGF-LAB"),ip("Cluster IP","10.10.10.60"),ip("DNS","10.10.10.5"),tx("NTP","10.10.10.5")]],
+["Interface storage dan overlay",[tx("NIC storage","eth2, eth3"),ip("IP storage node 1","10.10.30.61"),tx("NIC overlay (VXLAN)","eth4"),ip("IP overlay node 1","10.10.20.61")]]]},
+vm:{video:"t0dJyuTzaOE",pages:[
+["Dasar",[tx("Nama VM","app-demo-01"),se("OS","Windows|Linux"),tx("Versi OS","Windows Server 2022"),se("Jalankan di node","Otomatis|Node 1|Node 2|Node 3")]],
+["Hardware",[nm("CPU (core)","2"),nm("Memory (GB)","4"),nm("Disk (GB)","60"),tx("ISO","winserver2022.iso"),tx("Jaringan","vswitch-vlan100"),ck("Pasang Sangfor VM Tools")]]]},
+network:{video:"SoL8zM47lv4",pages:[
+["Virtual switch",[tx("Nama virtual switch","vswitch-vlan100"),nm("VLAN ID","100"),tx("Uplink fisik","edge eth1")]],
+["Topologi",[tx("VM yang disambung","app-demo-01"),ck("Tambah virtual router"),ip("Gateway segmen","10.10.100.1"),ck("Sisipkan virtual firewall","Sesuai lisensi")]]]},
+storage:{video:"2BIESpLKfyo",pages:[
+["Virtual storage",[tx("Disk data per node","4 x 4 TB HDD"),tx("Disk cache per node","2 x 960 GB SSD"),se("Jumlah replika","2 replika|3 replika"),tx("Nama storage","vs-prod")]],
+["Proteksi",[ck("Jadwal snapshot"),ck("Jadwal backup","Sesuai lisensi"),nm("Retensi (hari)","7")]]]},
+drs:{video:"BZ42meSHMKY",pages:[
+["HA",[ck("Aktifkan HA untuk VM"),tx("VM prioritas","dc01"),se("Prioritas","Tinggi|Sedang|Rendah")]],
+["Resource scheduling",[ck("Aktifkan DRS"),se("Mode","Otomatis|Manual"),nm("Ambang CPU (%)","80"),nm("Ambang memory (%)","80")]]]},
+migrate:{video:"bqu87n1YJ2k",pages:[
+["Sumber",[se("Cara","Import dari vCenter|SCMT"),ip("IP vCenter / sumber","10.10.10.20"),tx("Username","administrator@vsphere.local","Password diisi langsung di konsol")]],
+["Tujuan",[tx("VM yang dipindah","app-demo-01"),tx("Storage tujuan","vs-prod"),tx("Jaringan tujuan","vswitch-vlan100"),tx("Jadwal cutover","Sabtu 22:00"),ck("Backup dan rencana rollback siap")]]]}
+}};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+let data={};try{data=JSON.parse(localStorage.getItem("hci-dash"))||{}}catch{}
+const save=()=>{try{localStorage.setItem("hci-dash",JSON.stringify(data))}catch{}};
+let cur={v:"vmware",t:"install",p:0};
+const key=(v,t,p,i)=>`${v}.${t}.${p}.${i}`;
+const validIp=s=>/^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)$/.test(s);
+const problem=(f,val)=>{const t=f[1];if(t==="chk")return "";if(!val)return "Wajib diisi";if(t==="ip"&&!validIp(val))return "Format IP salah, contoh "+f[2];if(t==="num"&&!/^\d+$/.test(val))return "Harus angka";return ""};
+const isDone=(v,t)=>data[`done.${v}.${t}`];
+
+function dashboard(){
+  const all=Object.keys(V).flatMap(v=>T.map(([t])=>[v,t]));
+  const done=all.filter(([v,t])=>isDone(v,t)).length;
+  $("kpis").innerHTML=`<div class="card">Modul selesai<b>${done} / ${all.length}</b></div>`+Object.entries(V).map(([v,n])=>`<div class="card">${n}<b>${T.filter(([t])=>isDone(v,t)).length} / ${T.length}</b></div>`).join("");
+  $("matrix").innerHTML=`<tr><th>Topik</th>${Object.values(V).map(n=>`<th>${n}</th>`).join("")}</tr>`+T.map(([t,n])=>`<tr><th>${n}</th>${Object.keys(V).map(v=>{
+    const total=M[v][t].pages.reduce((a,p)=>a+p[1].length,0);
+    return `<td class="${cur.v===v&&cur.t===t?"on":""}"><button data-open="${v}.${t}">${isDone(v,t)?'<span class="done">Selesai</span>':total+" kolom"}</button></td>`}).join("")}</tr>`).join("");
+}
+
+function wizard(){
+  const {v,t,p}=cur,m=M[v][t],title=V[v]+": "+T.find(x=>x[0]===t)[1],summary=p===m.pages.length;
+  let h=`<h2>${title}</h2><div><a href="https://www.youtube.com/watch?v=${m.video}" target="_blank" rel="noopener">Tonton video modul ini</a></div>
+  <div class="pages">${m.pages.map((pg,i)=>`<span class="${i===p?"on":""}">${i+1}. ${esc(pg[0])}</span>`).join("")}<span class="${summary?"on":""}">Ringkasan</span></div>`;
+  if(!summary){
+    h+=`<form id="form" novalidate><div class="fields">${m.pages[p][1].map((f,i)=>{
+      const [l,type,ex,hint]=f,k=key(v,t,p,i),val=data[k]??"",id="f"+i,help=(hint?hint+". ":"")+(type==="chk"?"":"Contoh: "+ex);
+      let c;
+      if(type==="chk")c=`<input type="checkbox" id="${id}" data-i="${i}" ${val==="ya"?"checked":""}> <span>Aktifkan</span>`;
+      else if(type[0]==="=")c=`<select id="${id}" data-i="${i}"><option value="">Pilih...</option>${type.slice(1).split("|").map(o=>`<option ${o===val?"selected":""}>${esc(o)}</option>`).join("")}</select>`;
+      else c=`<input id="${id}" data-i="${i}" value="${esc(val)}" placeholder="${esc(ex)}" ${type==="num"?'inputmode="numeric"':""}>`;
+      return `<div class="field"><label for="${id}">${esc(l)}</label>${c}<small data-help="${esc(help)}">${esc(help)}</small></div>`}).join("")}</div>
+      <div class="bar"><button type="button" id="back" ${p===0?"disabled":""}>Back</button><div><button type="button" id="fill">Isi contoh</button> <button class="primary">Next</button></div></div></form>`;
+  }else{
+    h+=`<div class="table"><table><tr><th>Bagian</th><th>Kolom</th><th>Isian</th></tr>${rows(v,t).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</table></div>
+    <p class="done">Modul selesai.</p><div class="bar"><button id="back">Back</button><div><button id="copy">Salin lembar isian</button> <button id="print">Cetak</button></div></div>`;
+  }
+  $("wizard").innerHTML=h;
+}
+const rows=(v,t)=>M[v][t].pages.flatMap((pg,p)=>pg[1].map((f,i)=>[pg[0],f[0],data[key(v,t,p,i)]||(f[1]==="chk"?"tidak":"-")]));
+const render=()=>{dashboard();wizard()};
+
+document.addEventListener("input",e=>{
+  const i=e.target.dataset.i;if(i===undefined)return;
+  data[key(cur.v,cur.t,cur.p,i)]=e.target.type==="checkbox"?(e.target.checked?"ya":""):e.target.value.trim();
+  delete data[`done.${cur.v}.${cur.t}`];save();dashboard();
+});
+document.addEventListener("submit",e=>{
+  e.preventDefault();
+  const fields=M[cur.v][cur.t].pages[cur.p][1];let first=null;
+  fields.forEach((f,i)=>{
+    const box=$("f"+i).closest(".field"),msg=problem(f,data[key(cur.v,cur.t,cur.p,i)]??""),s=box.querySelector("small");
+    box.classList.toggle("bad",!!msg);s.textContent=msg||s.dataset.help;if(msg&&!first)first=$("f"+i);
+  });
+  if(first){first.focus();return}
+  cur.p++;
+  if(cur.p===M[cur.v][cur.t].pages.length){
+    // semua halaman harus valid sebelum modul dianggap selesai
+    const bad=M[cur.v][cur.t].pages.findIndex((pg,p)=>pg[1].some((f,i)=>problem(f,data[key(cur.v,cur.t,p,i)]??"")));
+    if(bad>=0)cur.p=bad;else{data[`done.${cur.v}.${cur.t}`]=1;save()}
+  }
+  render();
+});
+document.addEventListener("click",e=>{
+  const o=e.target.closest("[data-open]");
+  if(o){const [v,t]=o.dataset.open.split(".");cur={v,t,p:0};render();$("wizard").scrollIntoView({behavior:"smooth"});return}
+  const id=e.target.id;
+  if(id==="back"){cur.p--;wizard()}
+  else if(id==="fill"){M[cur.v][cur.t].pages[cur.p][1].forEach((f,i)=>{const k=key(cur.v,cur.t,cur.p,i);if(!data[k])data[k]=f[2]});save();render()}
+  else if(id==="print")print();
+  else if(id==="copy"){const txt=["Bagian\tKolom\tIsian",...rows(cur.v,cur.t).map(r=>r.join("\t"))].join("\n");navigator.clipboard?.writeText(txt).then(()=>e.target.textContent="Tersalin",()=>e.target.textContent="Gagal menyalin")}
+  else if(id==="reset"&&confirm("Hapus semua isian di browser ini?")){data={};save();cur.p=0;render()}
+});
+render();
+</script>
+</body>
+</html>

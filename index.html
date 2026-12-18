@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Hands-on Lab HCI: VMware, Nutanix, Sangfor</title>
+<meta name="description" content="Materi hands-on lab dan demo HCI berbahasa Indonesia: instalasi, setting VM, network VM, storage VM, DRS, dan migrasi pada VMware vSphere/vSAN, Nutanix AHV, dan Sangfor HCI, lengkap dengan video YouTube.">
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--text:#1b2733;--muted:#5b6b7b;--line:#dde4ec;--accent:#0b6fb8;--soft:#eaf4fb;--vmw:#4a6fa5;--ntx:#5b8c2a;--sgf:#c0561b;--warn:#8a5a00;--warnbg:#fff6e0}
+[data-theme=dark]{--bg:#0f1720;--card:#17222e;--text:#e6edf4;--muted:#9fb0c0;--line:#2a3947;--accent:#4db5f0;--soft:#1b2d3f;--vmw:#8fb0e0;--ntx:#9ccc65;--sgf:#ff9a5c;--warn:#ffd27a;--warnbg:#332a14}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+header.top strong{margin-right:auto}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--bg);padding:4px;border-radius:10px;border:1px solid var(--line)}
+button{font:inherit;cursor:pointer;border:0;border-radius:7px;background:transparent;color:var(--muted);padding:4px 12px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--accent);font-weight:600;box-shadow:0 1px 3px #0002}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text)}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;padding:24px 16px 80px}
+nav{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;font-size:14px}
+nav a{display:block;padding:5px 10px;border-radius:7px;text-decoration:none;color:var(--muted)}
+nav a:hover{background:var(--soft);color:var(--accent)}
+h1{font-size:30px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:44px 0 12px;scroll-margin-top:80px}
+h3{font-size:17px;margin:18px 0 6px}
+section{scroll-margin-top:80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+.vendor{border-top:4px solid var(--c)}
+.vendor[data-v=vmware]{--c:var(--vmw)}.vendor[data-v=nutanix]{--c:var(--ntx)}.vendor[data-v=sangfor]{--c:var(--sgf)}
+.vendor>h3{margin-top:0;color:var(--c);font-size:19px}
+.videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin:12px 0}
+.video{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.frame{position:relative;aspect-ratio:16/9;background:#000}
+.frame img,.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.frame button{position:absolute;inset:0;width:100%;border-radius:0;display:grid;place-items:center}
+.frame button span{background:#000c;color:#fff;border-radius:30px;padding:8px 20px;font-weight:600}
+.video .meta{padding:9px 12px;font-size:13px;color:var(--muted)}
+.video .meta b{display:block;color:var(--text);font-size:14px;line-height:1.4}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:20px;padding:0 9px;margin:4px 4px 0 0}
+ol.steps{list-style:none;padding:0;margin:6px 0}
+ol.steps li{margin:5px 0}
+ol.steps label{display:flex;gap:9px;align-items:flex-start;cursor:pointer}
+ol.steps input{margin-top:6px;flex:none}
+ol.steps input:checked+span{color:var(--muted);text-decoration:line-through}
+.say{background:var(--soft);border-radius:10px;padding:12px 16px;margin:10px 0}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 16px;margin:10px 0}
+.table{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+code{background:var(--soft);padding:1px 6px;border-radius:5px;font-size:13px}
+footer{color:var(--muted);font-size:13px;margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
+body[data-vendor=vmware] .vendor:not([data-v=vmware]),body[data-vendor=nutanix] .vendor:not([data-v=nutanix]),body[data-vendor=sangfor] .vendor:not([data-v=sangfor]){display:none}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}header.top{position:static}nav{position:static;max-height:none;display:flex;flex-wrap:wrap}}
+@media print{header.top,nav,.frame{display:none}.wrap{display:block}.card{break-inside:avoid-page}}
+</style>
+</head>
+<body data-vendor="all">
+<header class="top">
+  <strong>Hands-on Lab HCI</strong>
+  <a href="dashboard.html">Dashboard isian</a>
+  <div class="seg" id="seg" role="group" aria-label="Pilih vendor">
+    <button data-f="all" aria-pressed="true">Semua vendor</button>
+    <button data-f="vmware" aria-pressed="false">VMware</button>
+    <button data-f="nutanix" aria-pressed="false">Nutanix</button>
+    <button data-f="sangfor" aria-pressed="false">Sangfor</button>
+  </div>
+  <button class="btn" id="theme">Terang / gelap</button>
+</header>
+
+<div class="wrap">
+<nav id="nav" aria-label="Daftar isi"></nav>
+<main id="main">
+
+<section id="intro" data-nav="Pembukaan">
+<h1>Hands-on Lab Virtualisasi HCI: VMware, Nutanix, Sangfor</h1>
+<p>Halo, saya engineer yang akan menemani Anda. Materi ini saya susun supaya Anda bukan hanya menonton demo, tetapi paham <em>mengapa</em> tiap langkah dilakukan dan bisa mengulanginya sendiri di lab. Enam topiknya: instalasi, setting VM, network VM, storage VM, penyeimbangan beban otomatis (DRS), dan migrasi.</p>
+<div class="card">
+<h3 style="margin-top:0">Apa itu HCI?</h3>
+<p>Infrastruktur virtualisasi tradisional punya tiga lapis terpisah: server, jaringan storage (SAN), dan storage array. Masing-masing punya konsol, firmware, dan jadwal upgrade sendiri.</p>
+<p><strong>HCI (Hyper-Converged Infrastructure)</strong> menggabungkan compute, storage, dan network virtual ke dalam server x86 biasa. Disk di tiap node dikumpulkan oleh software menjadi satu storage bersama. Butuh kapasitas atau performa lagi? Tambah node.</p>
+<div class="table"><table>
+<tr><th></th><th>Tradisional (3-tier)</th><th>HCI</th></tr>
+<tr><td>Komponen</td><td>Server + SAN switch + storage array</td><td>Server x86 + software HCI</td></tr>
+<tr><td>Menambah kapasitas</td><td>Upgrade array, rencana kapasitas jauh di depan</td><td>Tambah disk atau node, bertahap</td></tr>
+<tr><td>Pengelolaan</td><td>Beberapa konsol, sering beberapa tim</td><td>Satu konsol utama</td></tr>
+<tr><td>Yang perlu diperhatikan</td><td>Biaya dan kompleksitas SAN</td><td>Jaringan antar-node harus cepat dan stabil; hardware harus sesuai compatibility list</td></tr>
+</table></div>
+</div>
+<div class="warn"><strong>Catatan tentang video.</strong> Semua video milik pembuatnya masing-masing di YouTube dan dipilih berdasarkan judul, deskripsi, channel, durasi, serta status bisa diputar (dicek 19 Desember 2026). Isinya belum ditonton penuh satu per satu, jadi <strong>tonton dulu sebelum dipakai demo ke customer</strong>. Tampilan menu bisa berbeda antar versi.</div>
+</section>
+
+<section id="prep" data-nav="Persiapan ruang lab">
+<h2>Persiapan ruang lab demo</h2>
+<div class="card">
+<h3 style="margin-top:0">Pilih model lab</h3>
+<div class="table"><table>
+<tr><th>Model</th><th>Cocok untuk</th><th>Kelebihan</th><th>Batasan</th></tr>
+<tr><td>3 node fisik per vendor</td><td>Demo customer, PoC</td><td>HA, DRS, dan failover terlihat nyata</td><td>Paling mahal</td></tr>
+<tr><td>Nested (cluster virtual di dalam 1 server besar)</td><td>Belajar dan latihan alur</td><td>Murah, bisa di-reset</td><td>Performa bukan acuan; tidak selalu didukung vendor</td></tr>
+<tr><td>Lab / test drive milik vendor (contoh: <a href="https://labs.hol.vmware.com/HOL/catalog" target="_blank" rel="noopener">VMware Hands-on Labs</a>)</td><td>Demo tanpa hardware</td><td>Siap pakai</td><td>Butuh internet, langkah instalasi biasanya tidak bisa dicoba</td></tr>
+</table></div>
+<h3>Perlengkapan minimum (model node fisik)</h3>
+<ul>
+<li>3 node dengan CPU yang mendukung virtualisasi (Intel VT-x / AMD-V), RAM besar (mulai 128 GB per node agar VM demo leluasa), SSD/NVMe, dan NIC 10 GbE atau lebih. Selalu cocokkan dengan compatibility list vendor.</li>
+<li>1 switch yang mendukung VLAN trunk (idealnya 2 switch untuk demo redundansi).</li>
+<li>DNS dan NTP yang benar. Ini penyebab kegagalan instalasi yang paling sering diremehkan.</li>
+<li>Laptop engineer, akses out-of-band (iDRAC / iLO / XCC / IPMI), dan file ISO resmi.</li>
+<li>Lisensi evaluasi resmi dari vendor atau distributor.</li>
+</ul>
+<h3>Contoh rencana IP dan VLAN (silakan sesuaikan)</h3>
+<div class="table"><table>
+<tr><th>Jaringan</th><th>VLAN</th><th>Subnet</th><th>Dipakai untuk</th></tr>
+<tr><td>Management</td><td>10</td><td>10.10.10.0/24</td><td>Host, konsol manajemen, out-of-band</td></tr>
+<tr><td>Migrasi VM</td><td>20</td><td>10.10.20.0/24</td><td>vMotion (VMware). Vendor lain: ikuti desain vendor</td></tr>
+<tr><td>Storage</td><td>30</td><td>10.10.30.0/24</td><td>Replikasi data antar-node (vSAN / aSAN)</td></tr>
+<tr><td>VM produksi</td><td>100</td><td>10.10.100.0/24</td><td>VM demo "aplikasi"</td></tr>
+<tr><td>VM test</td><td>200</td><td>10.10.200.0/24</td><td>VM demo terisolasi</td></tr>
+</table></div>
+<p>Pada Nutanix, trafik storage antar-CVM secara bawaan lewat jaringan management/CVM. Pemisahan (network segmentation) adalah konfigurasi tambahan.</p>
+</div>
+</section>
+
+<div id="topics"></div>
+
+<section id="compare" data-nav="Perbandingan">
+<h2>Ringkasan perbandingan</h2>
+<div class="table"><table>
+<tr><th>Aspek</th><th>VMware</th><th>Nutanix</th><th>Sangfor</th></tr>
+<tr><td>Hypervisor</td><td>ESXi</td><td>AHV (berbasis KVM). AOS juga bisa berjalan di ESXi</td><td>aSV (berbasis KVM)</td></tr>
+<tr><td>Storage HCI</td><td>vSAN (OSA atau ESA), berjalan di kernel ESXi</td><td>AOS Distributed Storage, lewat Controller VM (CVM) di tiap node</td><td>aSAN</td></tr>
+<tr><td>Network virtual</td><td>Standard Switch / Distributed Switch; NSX untuk lanjutan</td><td>AHV Virtual Switch (Open vSwitch); Flow untuk lanjutan</td><td>aNET, desain lewat topologi visual</td></tr>
+<tr><td>Manajemen</td><td>vCenter Server (vSphere Client)</td><td>Prism Element (per cluster), Prism Central (multi-cluster)</td><td>Konsol web HCI; SCP untuk multi-cluster/cloud</td></tr>
+<tr><td>Penyeimbang beban</td><td>DRS</td><td>ADS (Acropolis Dynamic Scheduling)</td><td>Cluster resource scheduling (DRS)</td></tr>
+<tr><td>Live migration</td><td>vMotion, Storage vMotion</td><td>AHV live migration</td><td>Migrasi VM antar-node</td></tr>
+<tr><td>Alat pindah platform</td><td>vCenter Converter, HCX</td><td>Nutanix Move</td><td>SCMT, import dari vCenter</td></tr>
+<tr><td>Pertimbangan utama</td><td>Ekosistem dan skill paling luas; model lisensi Broadcom berbasis bundle subscription (VCF / VVF)</td><td>Operasional sederhana, pilihan migrasi dari VMware matang</td><td>Paket compute, storage, network, security dalam satu platform</td></tr>
+</table></div>
+<p>Fitur dan paket lisensi berubah antar versi. Sebelum dijadikan penawaran, verifikasi ke dokumentasi resmi atau distributor.</p>
+</section>
+
+<section id="agenda" data-nav="Alur demo 90 menit">
+<h2>Alur demo 90 menit ke customer</h2>
+<div class="table"><table>
+<tr><th>Menit</th><th>Kegiatan</th><th>Pesan yang ingin diingat customer</th></tr>
+<tr><td>0–10</td><td>Gali kebutuhan: jumlah VM, aplikasi kritis, rencana pertumbuhan, masalah saat ini</td><td>"Demo ini mengikuti masalah Anda"</td></tr>
+<tr><td>10–20</td><td>Tur konsol: kesehatan cluster, kapasitas, alert</td><td>Satu layar untuk melihat semuanya</td></tr>
+<tr><td>20–35</td><td>Buat VM dari template, pasang ke VLAN, ping</td><td>Server baru dalam hitungan menit</td></tr>
+<tr><td>35–50</td><td>Storage: kebijakan proteksi, snapshot</td><td>Proteksi diatur per kebutuhan</td></tr>
+<tr><td>50–70</td><td>Live migration sambil ping berjalan, lalu DRS</td><td>Maintenance tanpa downtime aplikasi</td></tr>
+<tr><td>70–80</td><td>Simulasi satu node mati (HA)</td><td>VM hidup lagi otomatis (ada restart, bukan tanpa jeda)</td></tr>
+<tr><td>80–90</td><td>Rencana migrasi dan tanya jawab</td><td>Ada jalan bertahap untuk pindah</td></tr>
+</table></div>
+<div class="warn">Matikan node hanya di lab demo, jangan di lingkungan produksi customer. Latih skenarionya sehari sebelumnya, dan siapkan rekaman sebagai cadangan.</div>
+</section>
+
+<section id="quiz" data-nav="Uji pemahaman">
+<h2>Uji pemahaman</h2>
+<div class="card">
+<details><summary>Apa bedanya DRS dan HA?</summary><p>DRS memindahkan VM yang sedang hidup untuk menyeimbangkan beban (tanpa downtime). HA menyalakan ulang VM di host lain setelah sebuah host gagal (ada downtime singkat).</p></details>
+<details><summary>Mengapa replikasi 2 salinan minimal butuh 3 node di banyak desain HCI?</summary><p>Dua node menyimpan salinan data, node ketiga (atau witness) menjadi penentu kuorum agar tidak terjadi split-brain.</p></details>
+<details><summary>Apakah snapshot sama dengan backup?</summary><p>Tidak. Snapshot bergantung pada storage yang sama. Backup disimpan terpisah dan tetap ada walau cluster hilang.</p></details>
+<details><summary>Apa bedanya live migration dan migrasi V2V?</summary><p>Live migration memindahkan VM antar-host dalam platform yang sama tanpa mematikannya. V2V mengubah VM dari satu platform ke platform lain dan biasanya butuh jendela cutover.</p></details>
+<details><summary>Sebutkan tiga hal yang dicek pertama kali bila instalasi cluster gagal.</summary><p>DNS/NTP, VLAN dan kabel (MTU bila jumbo frame), serta kesesuaian hardware/firmware dengan compatibility list.</p></details>
+</div>
+</section>
+
+<section id="refs" data-nav="Referensi resmi">
+<h2>Referensi resmi</h2>
+<ul>
+<li>VMware: <a href="https://techdocs.broadcom.com" target="_blank" rel="noopener">techdocs.broadcom.com</a></li>
+<li>Nutanix: <a href="https://portal.nutanix.com" target="_blank" rel="noopener">portal.nutanix.com</a> dan <a href="https://www.nutanixbible.com" target="_blank" rel="noopener">The Nutanix Cloud Bible</a></li>
+<li>Sangfor: <a href="https://knowledgebase.sangfor.com" target="_blank" rel="noopener">knowledgebase.sangfor.com</a> dan <a href="https://community.sangfor.com" target="_blank" rel="noopener">community.sangfor.com</a></li>
+</ul>
+</section>
+
+<footer>Materi belajar independen, tidak berafiliasi dengan dan tidak disahkan oleh Broadcom/VMware, Nutanix, atau Sangfor. Nama produk adalah merek dagang pemiliknya. Video diputar dari YouTube dan hak ciptanya milik pembuat masing-masing. Teks materi: CC BY 4.0.</footer>
+</main>
+</div>
+
+<script>
+const NAMES={vmware:"VMware vSphere + vSAN",nutanix:"Nutanix AHV",sangfor:"Sangfor HCI"};
+/* video: [id, judul, channel, menit, tahun, bahasa, versi/catatan] */
+const TOPICS=[
+{id:"install",title:"1. Instalasi cluster HCI",
+ concept:"Instalasi HCI bukan sekadar memasang hypervisor. Urutannya selalu sama di semua vendor: siapkan jaringan, pasang hypervisor di tiap node, bentuk cluster, aktifkan storage bersama, lalu pasang konsol manajemen.",
+ why:"Customer ingin tahu berapa lama dari server dibongkar dari kardus sampai VM pertama hidup, dan apakah tim mereka bisa melakukannya.",
+ v:{
+ vmware:{videos:[["tCeyvwRNLcI","Instalasi ESXi 8.0 langkah demi langkah","Labs Hands On",16,2026,"Inggris","vSphere 8"],["zpjmd5Push8","Instalasi vCenter 8 (VCSA), ada chapter","sysadmintutorials",7,2023,"Inggris","vSphere 8"]],
+  steps:["Cek hardware di Broadcom Compatibility Guide (untuk vSAN ESA pakai ReadyNode yang sesuai).","Buat record DNS (forward dan reverse) untuk tiap host dan vCenter; samakan NTP.","Pasang ESXi di tiap node, lalu set IP management, VLAN, dan DNS lewat DCUI.","Deploy vCenter Server Appliance: Stage 1 (deploy appliance), Stage 2 (konfigurasi SSO).","Buat Datacenter dan Cluster, tambahkan ketiga host.","Buat VMkernel adapter untuk vMotion dan vSAN.","Aktifkan vSAN di Configure cluster, klaim disk, lalu jalankan vSAN Skyline Health."],
+  say:"Pondasinya ESXi di tiap server, otaknya vCenter. Begitu cluster terbentuk dan vSAN aktif, disk lokal ketiga server menjadi satu datastore bersama.",
+  note:"Video memakai vSphere 8. vSphere 9 hadir dalam paket VCF dengan alur installer berbeda. Cek juga lifecycle vSphere 8 di situs Broadcom."},
+ nutanix:{videos:[["dEgT0pM6-CA","Instalasi Nutanix CE 2.1 (AHV)","Labs Hands On",20,2026,"Inggris","Community Edition 2.1"]],
+  steps:["Tentukan IP untuk tiap host AHV, tiap CVM, cluster virtual IP, dan data services IP.","Produksi: gunakan Foundation untuk memasang AHV + AOS ke semua node sekaligus. Lab: gunakan installer Community Edition.","Buat cluster (3 node atau lebih untuk demo HA).","Login Prism Element, ganti password bawaan, set DNS dan NTP.","Jalankan NCC health check.","Deploy Prism Central bila ingin mengelola beberapa cluster."],
+  say:"Di tiap node ada satu Controller VM. Kumpulan CVM inilah yang membentuk storage terdistribusi. Foundation mengotomasi pemasangannya sehingga node tidak dikerjakan satu per satu.",
+  note:"Community Edition untuk belajar, bukan produksi, dan tampilannya bisa sedikit beda dari edisi komersial."},
+ sangfor:{videos:[["-EYkG6OC7l4","Instalasi firmware aCloud","Sangfor Technologies",3,2020,"Inggris","aCloud (nama lama HCI)"],["YerMxIUVGUg","Inisialisasi cluster aCloud","Sangfor Technologies",15,2017,"Inggris","UI lama"],["ri7QB20pBzY","HCI 6.8.0 Associate: firmware installation","Sangfor Thailand",8,2024,"Thai","HCI 6.8.0"],["YvtfKo_509o","HCI 6.8.0 Associate: inisialisasi cluster","Sangfor Thailand",19,2024,"Thai","HCI 6.8.0"]],
+  steps:["Siapkan port NIC untuk management, storage, dan overlay (VXLAN) sesuai panduan versi yang dipakai.","Pasang firmware HCI (ISO) di tiap node.","Buka konsol web node pertama, buat cluster, lalu tambahkan node lain.","Konfigurasi jaringan storage dan overlay.","Inisialisasi virtual storage (aSAN) dan pilih jumlah replika.","Aktivasi lisensi, set NTP, cek kesehatan cluster."],
+  say:"Compute (aSV), storage (aSAN), network (aNET), dan security (aSEC) ada dalam satu firmware dan satu konsol.",
+  note:"Video berbahasa Inggris memakai UI lama. Untuk UI yang lebih baru, pakai video 6.8.0 (audio Thai)."}
+ }},
+{id:"vm",title:"2. Membuat dan mengatur VM",
+ concept:"VM adalah komputer virtual: vCPU, RAM, disk, NIC, dan OS tamu. Praktik baiknya: pasang guest tools, buat template, lalu clone, bukan instal dari ISO berulang kali.",
+ why:"Permintaan server baru yang dulu menunggu pengadaan sekarang bisa dilayani dalam hitungan menit.",
+ v:{
+ vmware:{videos:[["P0QeE0u_2YQ","Membuat VM di vCenter 8.0","Networking Newbies",10,2023,"Inggris","vCenter 8.0"]],
+  steps:["Upload ISO ke datastore atau Content Library.","Klik kanan cluster, pilih New Virtual Machine.","Pilih datastore vSAN, compatibility, guest OS, CPU, RAM, disk, port group.","Power on, instal OS, pasang VMware Tools.","Convert ke template, lalu deploy VM baru dari template.","Demokan hot-add CPU/RAM (harus diaktifkan saat VM mati dan didukung OS)."],
+  say:"Sekali template jadi, server berikutnya konsisten: konfigurasi sama, patch sama.",note:""},
+ nutanix:{videos:[["TQvJxB4udqw","Membuat VM di Prism Element","ITEACH Skillz",8,2023,"Inggris","Prism Element"]],
+  steps:["Upload ISO lewat Image Configuration / Images.","Di halaman VM pilih Create VM.","Isi vCPU, memori, disk, CD-ROM dari image, dan NIC ke subnet.","Power on, instal OS (Windows butuh driver VirtIO).","Pasang Nutanix Guest Tools.","Demokan Clone dan snapshot."],
+  say:"Form-nya ringkas, dan clone berlangsung sangat cepat karena yang disalin lebih dulu hanya metadata.",note:""},
+ sangfor:{videos:[["t0dJyuTzaOE","Tur dashboard dan membuat VM (ada chapter)","AJ Technology",3,2026,"Inggris","Online demo publik"],["m0efMLgYvd4","HCI 6.8.0 Associate: operasi VM (lengkap)","Sangfor Thailand",37,2024,"Thai","HCI 6.8.0"]],
+  steps:["Upload ISO ke storage cluster.","Buat VM baru: pilih OS, CPU, memori, disk, dan jaringan.","Power on, instal OS lewat console web.","Pasang Sangfor VM Tools.","Buat clone atau template.","Atur jadwal backup VM dari konsol yang sama."],
+  say:"Dari membuat VM sampai menjadwalkan backup tidak perlu pindah aplikasi.",note:""}
+ }},
+{id:"network",title:"3. Network VM",
+ concept:"VM terhubung ke switch virtual di dalam host, lalu keluar lewat NIC fisik. VLAN memisahkan jaringan tanpa menambah kabel. Switch fisik harus di-set trunk untuk VLAN tersebut.",
+ why:"Tim customer perlu yakin segmentasi jaringan (produksi, test, DMZ) tetap terjaga setelah virtualisasi.",
+ v:{
+ vmware:{videos:[["Y22AXPWq8qg","Distributed Switch (vDS), praktik lengkap","B.B. Pattanaik",20,2026,"Inggris","vSphere 8, Hands-on Labs"],["ktv_G6-o3_Q","Pindah dari Standard Switch ke Distributed Switch","Pragmatic IT Solutions",18,2023,"Inggris","vSphere 8"]],
+  steps:["Jelaskan vSwitch0 (standard switch) bawaan tiap host.","Buat Distributed Switch dan tentukan jumlah uplink.","Tambahkan host; pindahkan uplink dan VMkernel bertahap, satu uplink dulu.","Buat distributed port group VLAN 100 dan 200.","Pindahkan dua VM ke VLAN berbeda dan tunjukkan isolasinya.","Tunjukkan teaming/failover dengan mencabut satu uplink."],
+  say:"Standard switch dikonfigurasi per host. Distributed switch cukup sekali di vCenter, berlaku di semua host.",
+  note:"Distributed Switch membutuhkan edisi lisensi yang mendukung. Salah memindahkan VMkernel bisa memutus akses host."},
+ nutanix:{videos:[["z3frJMe4nqQ","AHV VM Networking","Nutanix University",4,2020,"Inggris","Konsep tetap relevan, UI lama"]],
+  steps:["Lihat virtual switch vs0 dan uplink-nya.","Buat subnet VLAN 100 dan VLAN 200.","Aktifkan IPAM pada satu subnet agar AHV membagikan IP (managed network).","Pasang NIC VM ke subnet, uji ping.","Pindahkan satu VM ke VLAN lain dan tunjukkan isolasinya."],
+  say:"Network di AHV cukup didefinisikan sekali untuk seluruh cluster, dan IP VM bisa dikelola langsung oleh platform.",
+  note:"Jangan menyalakan DHCP IPAM pada VLAN yang sudah punya server DHCP."},
+ sangfor:{videos:[["t0dJyuTzaOE","Tur dashboard termasuk Networking (mulai detik 41)","AJ Technology",3,2026,"Inggris","Online demo publik",41],["oHkKN5YayQs","aNet: desain topologi dengan menggambar","Sangfor Technologies",15,2017,"belum terverifikasi","UI lama"],["SoL8zM47lv4","HCI 6.8.0 Associate: virtual network dan NFV","Sangfor Thailand",15,2024,"Thai","HCI 6.8.0"]],
+  steps:["Buka halaman topologi jaringan.","Tambahkan virtual switch dan hubungkan ke NIC fisik / VLAN.","Sambungkan VM ke switch dengan menarik garis.","Tambahkan virtual router dan uji antar-segmen.","Bila berlisensi, sisipkan virtual firewall (NFV) di antara segmen.","Uji ping dan tunjukkan alur trafiknya di topologi."],
+  say:"Apa yang Anda gambar, itu yang berjalan. Topologi sekaligus menjadi dokumentasi.",note:"Komponen NFV (firewall virtual dan lain-lain) umumnya lisensi terpisah."}
+ }},
+{id:"storage",title:"4. Storage VM",
+ concept:"Di HCI, disk virtual VM disebar dan direplikasi ke beberapa node. Dua istilah kunci: jumlah salinan (FTT di vSAN, RF di Nutanix, replika di Sangfor) dan fitur efisiensi (deduplikasi, kompresi, erasure coding). Kapasitas usable selalu lebih kecil dari kapasitas mentah.",
+ why:"Pertanyaan customer paling sering: kalau satu disk atau server mati, data saya aman?",
+ v:{
+ vmware:{videos:[["kEyRjxjHCrk","Konsep dan konfigurasi vSAN ESA","vElements",11,2023,"Inggris","vSAN 8 ESA"],["XTxVhLOQmjI","Membuat vSAN Storage Policy (ada chapter)","BTNHD",2,2022,"Inggris","vSphere Client"]],
+  steps:["Tunjukkan datastore vSAN dan kapasitasnya.","Buat VM Storage Policy: FTT=1 (RAID-1, minimal 3 host).","Terapkan policy ke satu VM dan cek compliance.","Buat policy kedua (mis. RAID-5) dan jelaskan syarat jumlah host-nya.","Tunjukkan thin provisioning dan kompresi.","Buka Skyline Health dan status resync."],
+  say:"Proteksi diatur per VM lewat policy, bukan per LUN. Aplikasi kritis bisa diberi proteksi lebih tinggi dari server test.",
+  note:"Syarat minimum host untuk RAID-5/6 berbeda antara OSA dan ESA. Cek dokumentasi versi Anda."},
+ nutanix:{videos:[["g5pDM87zPU0","Storage container dan volume","vStudentblog",9,2022,"Inggris","Prism Element"],["veNPOGfxATI","Membuat storage container (kurang dari 2 menit)","Eric Wamsley",1,2020,"Inggris","Video komunitas, tidak resmi"]],
+  steps:["Tunjukkan storage pool (gabungan disk semua node).","Buat storage container dengan RF2.","Jelaskan opsi compression, deduplication, erasure coding dan kapan dipakai.","Tempatkan disk VM di container itu.","Tunjukkan statistik efisiensi dan Data Resiliency Status."],
+  say:"Data VM diusahakan berada di node tempat VM berjalan (data locality), sehingga baca tidak selalu lewat jaringan.",note:""},
+ sangfor:{videos:[["2BIESpLKfyo","Deployment virtual storage aCloud","Sangfor Technologies",3,2020,"Inggris","aSAN"]],
+  steps:["Buka menu virtual storage dan pilih disk tiap node.","Tentukan peran SSD (cache) dan HDD/SSD (data).","Pilih kebijakan 2 atau 3 replika.","Buat VM di storage tersebut.","Tunjukkan status sehat dan kapasitas.","Jelaskan snapshot, backup bawaan, dan CDP (sesuai lisensi)."],
+  say:"Disk semua server menjadi satu pool, dengan SSD mempercepat akses data yang sering dipakai.",note:""}
+ }},
+{id:"drs",title:"5. Dynamic Resource Scheduling (DRS) dan HA",
+ concept:"Penjadwal memantau beban host, lalu memindahkan VM dengan live migration bila ada host yang kewalahan. Pasangannya adalah HA: bila host mati, VM dinyalakan ulang di host lain. Keduanya butuh shared storage dan sisa kapasitas.",
+ why:"Admin tidak perlu memantau dan memindahkan VM secara manual saat beban naik.",
+ v:{
+ vmware:{videos:[["beL53PTu9v4","Setup vMotion dan DRS","Tech With Emilio",28,2023,"Inggris","vCenter 8"]],
+  steps:["Pastikan vMotion berfungsi di semua host.","Aktifkan vSphere DRS di Configure cluster.","Jelaskan automation level: Manual, Partially Automated, Fully Automated.","Atur migration threshold.","Buat anti-affinity rule untuk dua VM (mis. dua domain controller).","Bangkitkan beban CPU di beberapa VM, amati rekomendasi/migrasi.","Aktifkan vSphere HA dan admission control."],
+  say:"Mulai dari Manual supaya tim percaya pada rekomendasinya, baru naikkan ke Fully Automated.",note:""},
+ nutanix:{videos:[["OAW2Rp-qQco","Acropolis Dynamic Scheduling (ADS)","Infra in a Nutshell",10,2026,"Inggris","Penjelasan konsep untuk ujian NCP-MCI, AOS 7.5"],["rDs-lLWqR3k","ADS untuk performa","Infra in a Nutshell",11,2026,"Inggris","Penjelasan konsep untuk ujian NCP-MCI, AOS 7.5"]],
+  steps:["Jelaskan bahwa ADS bawaan AHV dan aktif secara default.","Buat VM anti-affinity policy untuk dua VM.","Bangkitkan beban CPU/memori pada satu host.","Tunggu siklus ADS, lalu lihat task migrasinya (tidak seketika).","Aktifkan HA dan tunjukkan reservasinya."],
+  say:"ADS fokus menghilangkan hotspot, bukan membuat semua host rata. Jadi VM tidak dipindah tanpa alasan.",
+  note:"Ambang dan interval bergantung versi. Karena tidak instan, siapkan beban beberapa waktu sebelum demo."},
+ sangfor:{videos:[["BZ42meSHMKY","HA dan Cluster Resource Scheduling","Sangfor Technologies",5,2020,"Inggris","aCloud / HCI"]],
+  steps:["Buka pengaturan cluster dan aktifkan HA untuk VM terpilih.","Aktifkan resource scheduling (DRS) dan atur ambang serta mode otomatis/manual.","Bangkitkan beban pada satu node.","Amati rekomendasi atau pemindahan VM.","Matikan satu node lab dan tunjukkan VM menyala di node lain."],
+  say:"Beban diseimbangkan otomatis, dan VM penting diprioritaskan untuk hidup lagi saat node gagal.",note:"Nama menu dan ambang berbeda antar versi; cek panduan versi yang dipakai."}
+ }},
+{id:"migrate",title:"6. Migrasi virtualisasi",
+ concept:"Ada dua hal berbeda. (a) Live migration: memindahkan VM yang hidup antar-host dalam satu platform. (b) Migrasi platform (V2V/P2V): memindahkan VM ke hypervisor lain, dengan sinkronisasi data lebih dulu lalu cutover singkat.",
+ why:"Customer yang mengevaluasi platform baru takut downtime. Tunjukkan bahwa perpindahan bisa diuji dan dilakukan bertahap.",
+ v:{
+ vmware:{videos:[["vvyybTY0pWg","vMotion dan demonya","VMware Arena",7,2020,"Inggris","vSphere 7.0"],["0UBeoCNt2To","Storage vMotion","NT-Virtual Lab",5,2020,"belum terverifikasi","UI lama"]],
+  steps:["Jalankan ping terus-menerus ke VM demo.","Klik kanan VM, Migrate, Change compute resource.","Amati ping selama dan setelah perpindahan.","Ulangi dengan Change storage (Storage vMotion).","Untuk dari platform lain atau server fisik: perkenalkan vCenter Converter; antar-site: HCX."],
+  say:"Perhatikan ping-nya: VM pindah server, aplikasi tetap melayani.",note:""},
+ nutanix:{videos:[["1ZlolZxwBGo","Live migration antar-host","Nutanix University",2,2020,"Inggris","Prism Central"],["sxOv83DIsRU","Host maintenance mode","Nutanix University",1,2025,"Inggris","Prism Element"],["bTck44pqyIo","Migrasi VM ESXi ke AHV dengan Nutanix Move","Digital Network Solution",11,2022,"Inggris","Move versi lama"],["jmD0-TC3y1c","Konversi cluster ESXi ke AHV di tempat","Nutanix University",4,2026,"Inggris","Move 6.1"],["UxlzDiY6oo0","Nutanix Move dari Hyper-V dan AWS","Tech-E",20,2026,"Inggris","Bila sumber bukan VMware"]],
+  steps:["Live migration: pilih VM, Migrate, pilih host tujuan sambil ping berjalan.","Deploy appliance Nutanix Move di cluster tujuan.","Daftarkan environment sumber (vCenter) dan tujuan (AHV).","Buat migration plan untuk VM uji, petakan network dan container.","Mulai seeding data; VM sumber tetap hidup.","Uji VM di jaringan terisolasi, jadwalkan cutover, verifikasi aplikasi."],
+  say:"Data disalin di belakang layar. Downtime hanya saat cutover, dan bisa dijadwalkan di luar jam kerja.",note:"Selalu cek support matrix Move untuk versi vCenter dan OS tamu."},
+ sangfor:{videos:[["bqu87n1YJ2k","Dua cara migrasi VMware ke Sangfor HCI","Sangfor Technologies",16,2024,"Inggris","Demo resmi"],["cPaLpLc__fE","SCMT point-to-point, panduan cepat","Sangfor Thailand",31,2025,"Thai","SCMT"],["C4q2FJGr3j8","HCI 6.8.0 Associate: server migration","Sangfor Thailand",20,2024,"Thai","HCI 6.8.0"]],
+  steps:["Live migration antar-node: pilih VM, migrasikan ke node lain sambil ping berjalan.","Cara 1: hubungkan konsol HCI ke vCenter dan impor VM (biasanya VM sumber dimatikan saat cutover).","Cara 2: gunakan SCMT untuk sinkronisasi lalu failover (cocok untuk downtime minimal).","Pasang VM Tools, sesuaikan driver dan network.","Verifikasi aplikasi sebelum mematikan sumber secara permanen."],
+  say:"Ada jalur cepat untuk VM biasa dan jalur sinkronisasi untuk aplikasi yang tidak boleh lama mati.",note:"Buat backup dan rencana rollback sebelum migrasi apa pun."}
+ }}
+];
+
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const CHAPTERS={zpjmd5Push8:[[105,"Stage 1"],[309,"Stage 2"],[393,"Login"]],XTxVhLOQmjI:[[13,"Buat policy"],[52,"Availability"],[82,"Advanced"]],t0dJyuTzaOE:[[41,"Dashboard dan network"],[89,"Buat VM"],[180,"Backup"]]};
+const chapters=id=>(CHAPTERS[id]||[]).map(([s,l])=>`<a class="tag" href="https://www.youtube.com/watch?v=${id}&t=${s}s" target="_blank" rel="noopener">${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} ${l}</a>`).join("");
+const video=([id,title,ch,min,year,lang,ver,start])=>`<article class="video">
+<div class="frame"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg"><button data-play="${id}" data-start="${start||0}" aria-label="Putar video: ${esc(title)}"><span>Putar</span></button></div>
+<div class="meta"><b>${esc(title)}</b>${esc(ch)} · ${min} menit · ${year}<br><span class="tag">Audio: ${esc(lang)}</span><span class="tag">${esc(ver)}</span><br>${chapters(id)}<br><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Tonton di YouTube</a></div></article>`;
+
+document.getElementById("topics").innerHTML=TOPICS.map(t=>`<section id="${t.id}" data-nav="${t.title}">
+<h2>${t.title}</h2>
+<p>${esc(t.concept)}</p>
+<div class="say"><strong>Mengapa customer peduli:</strong> ${esc(t.why)}</div>
+${Object.entries(t.v).map(([k,d])=>`<div class="card vendor" data-v="${k}">
+<h3>${NAMES[k]}</h3>
+<div class="videos">${d.videos.map(video).join("")}</div>
+<h3>Langkah hands-on</h3>
+<ol class="steps">${d.steps.map((s,i)=>`<li><label><input type="checkbox" data-k="${t.id}-${k}-${i}"><span>${esc(s)}</span></label></li>`).join("")}</ol>
+<div class="say"><strong>Cara saya menjelaskan:</strong> "${esc(d.say)}"</div>
+${d.note?`<div class="warn"><strong>Perhatikan:</strong> ${esc(d.note)}</div>`:""}
+</div>`).join("")}
+</section>`).join("");
+
+document.getElementById("nav").innerHTML=[...document.querySelectorAll("section[data-nav]")].map(s=>`<a href="#${s.id}">${s.dataset.nav}</a>`).join("");
+
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+document.querySelectorAll("[data-k]").forEach(c=>{c.checked=store.get("hci-"+c.dataset.k)==="1";c.onchange=()=>store.set("hci-"+c.dataset.k,c.checked?"1":"0")});
+
+document.addEventListener("click",e=>{
+  const p=e.target.closest("[data-play]");
+  if(p){const f=document.createElement("iframe");f.src=`https://www.youtube-nocookie.com/embed/${p.dataset.play}?autoplay=1&start=${p.dataset.start}`;f.title=p.getAttribute("aria-label");f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";p.parentElement.replaceChildren(f);return}
+  const v=e.target.closest("[data-f]");
+  if(v){document.body.dataset.vendor=v.dataset.f;document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b===v))}
+});
+
+const root=document.documentElement;
+root.dataset.theme=store.get("hci-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+document.getElementById("theme").onclick=()=>{root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";store.set("hci-theme",root.dataset.theme)};
+if(location.hash)document.querySelector(location.hash)?.scrollIntoView();
+</script>
+</body>
+</html>
